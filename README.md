@@ -1,10 +1,14 @@
 # un dia mas. — recreación por código
 
-Cortometraje de **52,17 s** recreado plano a plano con código en un único
-`index.html` autocontenido: sin vídeo, sin fotogramas, sin imágenes y sin
-audio del original, y sin dependencias externas (ni CDN ni fuentes remotas;
-solo fuentes del sistema). Todo se dibuja en un canvas 1280×720 y el sonido
-se sintetiza con WebAudio.
+Cortometraje de **52,17 s** recreado plano a plano con código, en **vista
+comparada**: el vídeo original (`original.mp4`) y la recreación dibujada en
+un canvas 1280×720 se ven a la vez, lado a lado (apilados en móvil),
+sincronizados con un solo reloj. La recreación no usa fotogramas ni imágenes
+del original; el MP4 se incluye únicamente para la comparación. Sin
+dependencias externas (ni CDN ni fuentes remotas; solo fuentes del sistema).
+
+> **Al desplegar**, `original.mp4` (26 MB) debe acompañar a `index.html` en
+> la misma carpeta: la página lo carga como `original.mp4` junto a ella.
 
 ## Cómo abrirlo
 
@@ -12,10 +16,21 @@ se sintetiza con WebAudio.
 - con un servidor estático cualquiera, por ejemplo:
   `python3 -m http.server` en esta carpeta y abrir la dirección que indique.
 
-Controles: reproducir/pausar, reiniciar, barra de tiempo 0–52,17 s con el
-nombre del plano actual, pantalla completa y botón de sonido (apagado por
-defecto). Se puede abrir pausado en un instante con `?t=SEGUNDOS`
-(p. ej. `index.html?t=41`). Teclas: `Espacio` pausa, flechas ±5 s.
+Controles: reproducir/pausar (arranca ambos a la vez), reiniciar, barra de
+tiempo 0–52,17 s con el nombre del plano actual y pantalla completa sobre el
+contenedor comparado. **Vista**: Ambos / Solo código / Solo original.
+**Audio**: Original (por defecto, suena al dar play) / Sintetizado (motor
+WebAudio por código, sincronizado con el mismo reloj) / Silencio; se puede
+cambiar en caliente sin desincronizar. Se puede abrir pausado en un instante
+con `?t=SEGUNDOS` (p. ej. `index.html?t=41`), en ambos paneles. Teclas:
+`Espacio` pausa, flechas ±5 s.
+
+**Sincronización**: el reloj maestro es el `<video>` original. El canvas se
+dibuja siempre desde `video.currentTime` en cada `requestAnimationFrame`,
+así que la deriva entre ambos es imposible por construcción: no hay dos
+relojes que puedan desincronizarse. Pausa, reinicio, barra de tiempo y fin
+del vídeo propagan a ambos; al terminar, los dos quedan en el fotograma
+final y el botón pasa a «Ver otra vez».
 
 ## Estructura de planos
 

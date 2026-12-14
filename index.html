@@ -9,13 +9,28 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:radial-gradient(120% 90% at 50% 0%,#0b3d4c 0%,var(--bg) 62%);color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100%}
-  main{max-width:1180px;margin:0 auto;padding:18px 16px 30px}
+  main{max-width:1520px;margin:0 auto;padding:18px 16px 30px}
   header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:2px 2px 12px}
   h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;margin:0;letter-spacing:.02em}
   header p{margin:0;color:var(--mut);font-size:14px}
-  .stage{background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#000;
+    border:1px solid var(--line);border-radius:10px;padding:12px;
     box-shadow:0 18px 50px rgba(0,0,0,.45)}
-  canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0aa6c8}
+  .stage[data-view="code"],.stage[data-view="original"]{grid-template-columns:1fr}
+  .stage[data-view="code"] .panel-original{display:none}
+  .stage[data-view="original"] .panel-code{display:none}
+  .stage:fullscreen{align-content:center;background:#000}
+  .panel{margin:0;position:relative;border:1px solid var(--line);border-radius:8px;
+    overflow:hidden;background:#000;min-width:0}
+  .panel figcaption{position:absolute;top:10px;left:10px;z-index:2;background:rgba(4,26,33,.78);
+    color:var(--ink);border:1px solid rgba(234,246,247,.35);border-radius:999px;
+    padding:4px 12px;font-size:13px;font-weight:600;letter-spacing:.04em;pointer-events:none}
+  canvas,video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0aa6c8}
+  video{background:#000;object-fit:contain}
+  .group{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .group .glabel{color:var(--mut);font-size:13px}
+  .group button{padding:7px 11px}
+  @media (max-width:820px){.stage{grid-template-columns:1fr}}
   .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--panel);
     border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:12px}
   button{appearance:none;border:1px solid var(--line);background:#0e3d4c;color:var(--ink);
@@ -40,11 +55,19 @@
 <main>
   <header>
     <h1>un dia mas.</h1>
-    <p>Cortometraje de 52,17 s recreado íntegramente por código: cada plano se dibuja en un canvas, sin vídeo, sin fotogramas y sin audio del original.</p>
+    <p>Cortometraje de 52,17 s en vista comparada: a la izquierda el vídeo original y a la derecha la recreación dibujada por código, sincronizados con un solo reloj.</p>
   </header>
 
-  <div class="stage" id="stage">
-    <canvas id="lienzo" width="1280" height="720" aria-label="Secuencia animada generada por código: un joven en una azotea blanca bajo un cielo cian"></canvas>
+  <div class="stage" id="stage" data-view="both">
+    <figure class="panel panel-original">
+      <figcaption>Original</figcaption>
+      <video id="videoOriginal" src="original.mp4" preload="auto" playsinline
+        aria-label="Vídeo original del cortometraje"></video>
+    </figure>
+    <figure class="panel panel-code">
+      <figcaption>Por código</figcaption>
+      <canvas id="lienzo" width="1280" height="720" aria-label="Secuencia animada generada por código: un joven en una azotea blanca bajo un cielo cian"></canvas>
+    </figure>
   </div>
 
   <div class="bar" role="group" aria-label="Controles de reproducción">
@@ -58,16 +81,29 @@
       <span class="time"><span id="tNow">0:00,0</span> / 0:52,2</span>
     </div>
     <span class="shot" id="shotName"></span>
-    <button id="btnSound" type="button" aria-pressed="false">Sonido: apagado</button>
+    <span class="group" role="group" aria-label="Modo de vista">
+      <span class="glabel">Vista:</span>
+      <button type="button" data-view-btn="both" aria-pressed="true">Ambos</button>
+      <button type="button" data-view-btn="code" aria-pressed="false">Solo código</button>
+      <button type="button" data-view-btn="original" aria-pressed="false">Solo original</button>
+    </span>
+    <span class="group" role="group" aria-label="Fuente de audio">
+      <span class="glabel">Audio:</span>
+      <button type="button" data-audio-btn="original" aria-pressed="true">Original</button>
+      <button type="button" data-audio-btn="synth" aria-pressed="false">Sintetizado</button>
+      <button type="button" data-audio-btn="mute" aria-pressed="false">Silencio</button>
+    </span>
     <button id="btnFull" type="button">Pantalla completa</button>
   </div>
 
-  <p class="note"><strong>Nota:</strong> esto es una recreación por código, plano a plano, de un cortometraje de
-  referencia. No contiene ningún vídeo, imagen ni sonido del original: el personaje, la azotea, la ciudad,
-  la luz y la música se generan con código en esta misma página, sin dependencias externas.
+  <p class="note"><strong>Nota:</strong> la recreación de la derecha se genera por código, plano a plano,
+  sin fotogramas del original: el personaje, la azotea, la ciudad y la luz se dibujan en un canvas en
+  esta misma página. El vídeo original (<kbd>original.mp4</kbd>) se incluye solo para la comparación
+  sincronizada y debe acompañar a este archivo al desplegar. El reloj maestro es el vídeo original:
+  el canvas se dibuja siempre desde su tiempo actual, así que ambos van siempre a la par.
   Puedes abrirla pausada en un instante concreto con <kbd>?t=SEGUNDOS</kbd> en la dirección
   (por ejemplo <kbd>?t=41</kbd>), moverte con la barra de tiempo, pausar con <kbd>Espacio</kbd>
-  y saltar ±5 s con las flechas. El sonido, apagado por defecto, también es sintetizado.</p>
+  y saltar ±5 s con las flechas. El audio puede ser el original, el sintetizado por código o silencio.</p>
 </main>
 
 <script id="app">
@@ -1552,11 +1588,17 @@ function audioTick(t,playing){
   lastAudioT=t;
 }
 
-/* ---------- interfaz ---------- */
+/* ---------- interfaz: vista comparada sincronizada ----------
+   UN solo reloj maestro: el <video> original. El canvas se dibuja siempre
+   desde video.currentTime en cada requestAnimationFrame, así que la deriva
+   entre ambos es imposible por construcción: no hay dos relojes que puedan
+   desincronizarse, solo una lectura del mismo tiempo. */
 const $=id=>document.getElementById(id);
 const btnPlay=$("btnPlay"), txtPlay=$("txtPlay"), icoPlay=$("icoPlay");
 const scrub=$("scrub"), tNow=$("tNow"), shotName=$("shotName");
-let curT=0, playing=false, lastStamp=null;
+const vid=$("videoOriginal"), stage=$("stage");
+let curT=0, playing=false, lastDrawnT=-1;
+let audioMode="original"; /* "original" | "synth" | "mute" */
 function fmt(t){
   const m=Math.floor(t/60), s=t-m*60;
   return m+":"+(s<10?"0":"")+s.toFixed(1).replace(".",",");
@@ -1566,44 +1608,87 @@ function refreshUI(){
   tNow.textContent=fmt(curT);
   const i=shotAt(curT);
   shotName.innerHTML="Plano "+(i+1)+"/12 · <b>"+SHOTS[i].label+"</b>";
-  txtPlay.textContent=playing?"Pausar":"Reproducir";
-  btnPlay.setAttribute("aria-label",playing?"Pausar":"Reproducir");
+  const ended=!playing && curT>=DUR-0.01;
+  txtPlay.textContent=playing?"Pausar":(ended?"Ver otra vez":"Reproducir");
+  btnPlay.setAttribute("aria-label",playing?"Pausar":(ended?"Ver otra vez":"Reproducir"));
   icoPlay.setAttribute("d",playing?"M3.5 2.5h3.4v11H3.5zM9.1 2.5h3.4v11H9.1z":"M4 2.5v11l9-5.5z");
 }
 function setTime(t){
   curT=clamp(t,0,DUR); lastAudioT=curT;
-  draw(curT); refreshUI();
+  /* si aún no hay metadatos, el seek se reaplica en loadedmetadata */
+  if(vid.readyState>=1){ try{ vid.currentTime=curT; }catch(e){} }
+  draw(curT); lastDrawnT=curT; refreshUI();
 }
 function setPlaying(p){
-  if(p && curT>=DUR-0.01) curT=0;
-  playing=p; lastStamp=null; lastAudioT=curT;
+  if(p){
+    if(curT>=DUR-0.01) setTime(0);
+    lastAudioT=curT;
+    const pr=vid.play();
+    if(pr && pr.catch) pr.catch(()=>{ playing=false; refreshUI(); });
+    playing=true;
+  }else{
+    vid.pause();
+    playing=false;
+    if(AC && windGain) windGain.gain.setTargetAtTime(0,AC.currentTime,0.15);
+  }
   refreshUI();
 }
-function loop(stamp){
+function loop(){
   requestAnimationFrame(loop);
-  if(!playing){ lastStamp=stamp; return; }
-  if(lastStamp===null) lastStamp=stamp;
-  const dt=Math.min(0.1,(stamp-lastStamp)/1000); lastStamp=stamp;
-  curT+=dt;
-  if(curT>=DUR){ curT=DUR; playing=false; }
-  draw(curT); refreshUI(); audioTick(curT,playing);
+  if(vid.readyState>=1) curT=clamp(vid.currentTime,0,DUR);
+  if(playing || Math.abs(curT-lastDrawnT)>0.0005){
+    draw(curT); lastDrawnT=curT; refreshUI();
+    if(playing) audioTick(curT,true);
+  }
 }
 btnPlay.addEventListener("click",()=>setPlaying(!playing));
 $("btnRestart").addEventListener("click",()=>{ setTime(0); setPlaying(true); });
 scrub.addEventListener("input",()=>setTime(parseFloat(scrub.value)));
 cv.addEventListener("click",()=>setPlaying(!playing));
-$("btnSound").addEventListener("click",function(){
-  initAudio();
-  if(!AC){ this.textContent="Sonido: no disponible"; return; }
-  audioOn=!audioOn;
-  if(AC.state==="suspended") AC.resume();
-  master.gain.setTargetAtTime(audioOn?0.9:0,AC.currentTime,0.15);
-  lastAudioT=curT;
-  this.setAttribute("aria-pressed",audioOn?"true":"false");
-  this.textContent=audioOn?"Sonido: encendido":"Sonido: apagado";
+vid.addEventListener("click",()=>setPlaying(!playing));
+vid.addEventListener("play",()=>{ playing=true; refreshUI(); });
+vid.addEventListener("pause",()=>{ if(!vid.ended){ playing=false; refreshUI(); } });
+vid.addEventListener("ended",()=>{
+  playing=false; curT=DUR;
+  draw(curT); lastDrawnT=curT; refreshUI();
+  if(AC && windGain) windGain.gain.setTargetAtTime(0,AC.currentTime,0.2);
+});
+vid.addEventListener("loadedmetadata",()=>{
+  /* duración conocida (52,17) y seek inicial de ?t= reaplicado aquí */
+  if(Math.abs(vid.currentTime-curT)>0.05){ try{ vid.currentTime=curT; }catch(e){} }
+  draw(curT); lastDrawnT=curT; refreshUI();
+});
+/* ---------- modos de vista ---------- */
+document.querySelectorAll("[data-view-btn]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    stage.dataset.view=btn.getAttribute("data-view-btn");
+    document.querySelectorAll("[data-view-btn]").forEach(b=>
+      b.setAttribute("aria-pressed",b===btn?"true":"false"));
+    draw(curT); lastDrawnT=curT;
+  });
+});
+/* ---------- fuente de audio ---------- */
+function setAudioMode(mode){
+  audioMode=mode;
+  vid.muted=(mode!=="original");
+  if(mode==="synth"){
+    initAudio();
+    if(AC){
+      if(AC.state==="suspended") AC.resume();
+      audioOn=true; lastAudioT=curT;
+      master.gain.setTargetAtTime(0.9,AC.currentTime,0.15);
+    }
+  }else{
+    audioOn=false;
+    if(AC && master) master.gain.setTargetAtTime(0,AC.currentTime,0.12);
+  }
+  document.querySelectorAll("[data-audio-btn]").forEach(b=>
+    b.setAttribute("aria-pressed",b.getAttribute("data-audio-btn")===mode?"true":"false"));
+}
+document.querySelectorAll("[data-audio-btn]").forEach(btn=>{
+  btn.addEventListener("click",()=>setAudioMode(btn.getAttribute("data-audio-btn")));
 });
 $("btnFull").addEventListener("click",()=>{
-  const stage=$("stage");
   if(document.fullscreenElement) document.exitFullscreen();
   else if(stage.requestFullscreen) stage.requestFullscreen();
 });
@@ -1612,11 +1697,13 @@ document.addEventListener("keydown",e=>{
   else if(e.code==="ArrowRight") setTime(curT+5);
   else if(e.code==="ArrowLeft") setTime(curT-5);
 });
-/* ?t=SEGUNDOS abre pausado en ese instante */
+/* ?t=SEGUNDOS abre pausado en ese instante en ambos paneles */
 (function init(){
   const m=/[?&]t=([0-9]+(?:[.,][0-9]+)?)/.exec(window.location.search||"");
   if(m) curT=clamp(parseFloat(m[1].replace(",",".")),0,DUR);
-  draw(curT); refreshUI();
+  vid.muted=false; /* audio original por defecto; suena al dar play (gesto) */
+  draw(curT); lastDrawnT=curT; refreshUI();
+  if(vid.readyState>=1 && curT>0){ try{ vid.currentTime=curT; }catch(e){} }
   requestAnimationFrame(loop);
 })();
 /* ganchos para la verificación automática (Node + PIL) */
